@@ -38,18 +38,18 @@ const photos = await json('photos.built.json');
 const bio = (await readFile(C('bio.md'), 'utf8')).replace(/<!--[\s\S]*?-->/g, '').trim();
 
 const ROUTES = [
-  { id: 'bio', title: 'bio', body: 'earth' },
-  { id: 'experience', title: 'experience', body: 'jupiter' },
-  { id: 'projects', title: 'projects', body: 'mars' },
-  { id: 'photography', title: 'photography', body: 'moon' },
-  { id: 'music', title: 'music', body: 'saturn' },
-  { id: 'contact', title: 'contact', body: 'voyager 1' },
+  { id: 'bio', title: 'Bio', body: 'Earth' },
+  { id: 'experience', title: 'Experience', body: 'Jupiter' },
+  { id: 'projects', title: 'Projects', body: 'Mars' },
+  { id: 'photography', title: 'Photography', body: 'The Moon' },
+  { id: 'music', title: 'Music', body: 'Saturn' },
+  { id: 'contact', title: 'Contact', body: 'Voyager 1' },
 ];
 
 let B = './';   // relative prefix to the site root from the page being written
 const para = md => md.split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g, ' ')}</p>`).join('\n');
 const ext = (href, label, cls = '') => `<a href="${esc(href)}" target="_blank" rel="noopener"${cls ? ` class="${cls}"` : ''}>${esc(label)}</a>`;
-const head = (t, body) => `<header class="ph"><p class="where" aria-hidden="true">${esc(body)}</p><h1>${esc(t)}</h1></header>`;
+const head = id => { const r = ROUTES.find(x => x.id === id); return `<header class="ph"><p class="where" aria-hidden="true">${esc(r.body)}</p><h1>${esc(r.title)}</h1></header>`; };
 
 function entries(list) {
   return list.map(e => `<li class="job">
@@ -61,51 +61,51 @@ function entries(list) {
 
 const PANELS = {
   home: () => `<div class="hero">
-  <nav class="hero-menu" aria-label="pages"><ul>${ROUTES.map(x => `<li><a href="${B}${x.id}/" data-route="${x.id}">${x.title}</a></li>`).join('')}</ul></nav>
+  <nav class="hero-menu" aria-label="Pages"><ul>${ROUTES.map(x => `<li><a href="${B}${x.id}/" data-route="${x.id}">${x.title}</a></li>`).join('')}</ul></nav>
   <h1 class="name">${esc(site.name)}</h1>
   <p class="tag">${esc(site.tagline)}</p>
-  <p class="today dim">the planets are where they really are today. drag to look around.</p>
+  <p class="today dim">The planets are where they really are today. Drag to look around.</p>
 </div>`,
 
-  bio: () => `${head('bio', 'earth')}<div class="prose">${para(bio)}</div>
+  bio: () => `${head('bio')}<div class="prose">${para(bio)}</div>
 <p class="links">${site.links.map(l => ext(l.href, l.label)).join(' ')}</p>`,
 
-  experience: () => `${head('experience', 'jupiter')}
-${Object.entries(exp).map(([name, list]) => `<h2>${esc(name)}</h2>${name === 'skills'
+  experience: () => `${head('experience')}
+${Object.entries(exp).map(([name, list]) => `<h2>${esc(name)}</h2>${name.toLowerCase() === 'skills'
     ? `<dl class="skills">${list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`
     : `<ul class="jobs">${entries(list)}</ul>`}`).join('\n')}`,
 
-  projects: () => `${head('projects', 'mars')}<ul class="projects">${projects.map(p => {
+  projects: () => `${head('projects')}<ul class="projects">${projects.map(p => {
     const r = gh.find(x => x.name === p.repo);
-    const links = [r && ext(r.html_url, 'code'), p.live && ext(p.live, 'live')].filter(Boolean).join(' ');
+    const links = [r && ext(r.html_url, 'Code'), p.live && ext(p.live, 'Live')].filter(Boolean).join(' ');
     return `<li class="proj"><div class="jt"><span class="org">${esc(p.title)}</span><span class="when">${esc(p.kind)}</span></div>
   <p>${esc(p.text || r?.description || '')}</p>${links ? `<p class="links">${links}</p>` : ''}</li>`;
   }).join('\n')}</ul>
-<p class="links">${ext('https://github.com/balthazarschmitt', 'all repositories')}</p>`,
+<p class="links">${ext('https://github.com/balthazarschmitt', 'All repositories')}</p>`,
 
-  photography: () => `${head('photography', 'the moon')}
+  photography: () => `${head('photography')}
 <ul class="photos">${photos.map((p, i) => `<li><a href="${B}${p.large}" class="ph-a" data-i="${i}" data-w="${p.w}" data-h="${p.h}" style="--c:${p.color};aspect-ratio:${p.w}/${p.h}">
   <img src="${B}${p.small}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></a></li>`).join('\n')}</ul>`,
 
-  music: () => `${head('music', 'saturn')}<p class="dim">${esc(music.note)}</p>
+  music: () => `${head('music')}<p class="dim">${esc(music.note)}</p>
 <pre class="spectrum" aria-hidden="true"></pre>
 <ol class="tracks">${music.tracks.map((t, i) => `<li><button class="track" data-i="${i}"${t.src ? ` data-src="${esc(t.src)}"` : ' disabled'}>
-  <span class="tn">${String(i + 1).padStart(2, '0')}</span><span class="tt">${esc(t.title)}</span><span class="tl">${t.src ? esc(t.length) : 'soon'}</span></button></li>`).join('\n')}</ol>`,
+  <span class="tn">${String(i + 1).padStart(2, '0')}</span><span class="tt">${esc(t.title)}</span><span class="tl">${t.src ? esc(t.length) : 'Soon'}</span></button></li>`).join('\n')}</ol>`,
 
-  contact: () => `${head('contact', 'voyager 1')}
-<p>voyager 1 is <span data-voy="au">about 173</span> au from the sun, the farthest thing people have built.
-a message sent now would take <span data-voy="light">about a day</span> to reach it.</p>
+  contact: () => `${head('contact')}
+<p>Voyager 1 is <span data-voy="au">about 173</span> AU from the Sun, the farthest thing people have built.
+A message sent now would take <span data-voy="light">about a day</span> to reach it.</p>
 <form class="tx" onsubmit="return false" aria-describedby="tx-off">
-  <label>name<input name="name" autocomplete="name"></label>
-  <label>your email<input name="email" type="email" autocomplete="email"></label>
-  <label>message<textarea name="message" rows="5"></textarea></label>
-  <button type="submit" disabled>send</button>
-  <p id="tx-off" class="dim">this form isn't connected yet. for now, find me on ${site.links.map(l => ext(l.href, l.label)).join(' or ')}.</p>
+  <label>Name<input name="name" autocomplete="name"></label>
+  <label>Your email<input name="email" type="email" autocomplete="email"></label>
+  <label>Message<textarea name="message" rows="5"></textarea></label>
+  <button type="submit" disabled>Send</button>
+  <p id="tx-off" class="dim">This form isn't connected yet. For now, find me on ${site.links.map(l => ext(l.href, l.label)).join(' or ')}.</p>
 </form>`,
 };
 
-const CREDITS = `planet maps: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">solar system scope</a> (cc by 4.0), usgs / nasa / jpl.
-stars: yale bright star catalogue. orbits: jpl. type: jetbrains mono (ofl).`;
+const CREDITS = `Planet maps: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> (CC BY 4.0), USGS / NASA / JPL.
+Stars: Yale Bright Star Catalogue. Orbits: JPL. Type: JetBrains Mono (OFL).`;
 
 function page(id) {
   const r = ROUTES.find(x => x.id === id), title = r ? `${r.title} · ${site.name}` : site.name;
@@ -123,31 +123,31 @@ function page(id) {
 </head>
 <body data-route="${id}">
 <canvas id="sky" aria-hidden="true"></canvas>
-<a class="skip" href="#panel">skip to content</a>
-<nav class="menu" aria-label="main">
+<a class="skip" href="#panel">Skip to content</a>
+<nav class="menu" aria-label="Main">
   <a href="${base}" class="home" data-route="home">${esc(site.name)}</a>
   <ul>${ROUTES.map(x => `<li><a href="${base}${x.id}/" data-route="${x.id}"${x.id === id ? ' aria-current="page"' : ''}>${x.title}</a></li>`).join('')}</ul>
-  <button class="roam-btn" type="button" aria-pressed="false">free roam</button>
+  <button class="roam-btn" type="button" aria-pressed="false">Free roam</button>
 </nav>
 <main id="panel" class="panel panel-${id}" tabindex="-1">
 ${PANELS[id]()}
 </main>
-<footer class="credits"><details><summary>credits</summary><p>${CREDITS}</p></details></footer>
+<footer class="credits"><details><summary>Credits</summary><p>${CREDITS}</p></details></footer>
 <div class="roam-ui" hidden>
-  <p class="roam-hint">drag to turn, pinch or scroll to zoom, tap a body to follow it</p>
-  <div class="roam-keys" role="toolbar" aria-label="free roam">
-    <button type="button" data-act="slower" aria-label="slower">−</button>
-    <button type="button" data-act="today">today</button>
-    <button type="button" data-act="faster" aria-label="faster">+</button>
-    <button type="button" data-act="orbit" aria-pressed="false">orbit</button>
-    <button type="button" data-act="exit">exit</button>
+  <p class="roam-hint">Drag to turn, pinch or scroll to zoom, tap a body to follow it.</p>
+  <div class="roam-keys" role="toolbar" aria-label="Free roam">
+    <button type="button" data-act="slower" aria-label="Slower">−</button>
+    <button type="button" data-act="today">Today</button>
+    <button type="button" data-act="faster" aria-label="Faster">+</button>
+    <button type="button" data-act="orbit" aria-pressed="false">Orbit</button>
+    <button type="button" data-act="exit">Exit</button>
   </div>
 </div>
-<dialog class="viewer" aria-label="photo">
+<dialog class="viewer" aria-label="Photo">
   <img alt=""><p class="vcap"></p>
-  <button type="button" class="vprev" aria-label="previous photo">‹</button>
-  <button type="button" class="vnext" aria-label="next photo">›</button>
-  <button type="button" class="vclose" aria-label="close">×</button>
+  <button type="button" class="vprev" aria-label="Previous photo">‹</button>
+  <button type="button" class="vnext" aria-label="Next photo">›</button>
+  <button type="button" class="vclose" aria-label="Close">×</button>
 </dialog>
 <script type="module" src="/src/main.js"></script>
 </body>

@@ -1,29 +1,29 @@
 {
-  "education": [
-    { "org": "purdue university", "where": "west lafayette, in", "role": "b.s. mathematics & economics (mathematical economics)", "when": "graduating may 2028", "notes": ["dean's list & semester honors"] }
+  "Education": [
+    { "org": "Purdue University", "where": "West Lafayette, IN", "role": "B.S. Mathematics & Economics (Mathematical Economics)", "when": "Graduating May 2028", "notes": ["Dean's List & Semester Honors"] }
   ],
-  "work": [
-    { "org": "cbre", "where": "national program", "role": "capital markets fellow", "when": "aug 2026 – sep 2026",
-      "notes": ["1 of 40 fellows picked nationally from 800 applicants for a 6-week capital markets program.", "weekly sessions on debt structuring, capital stacks and five asset classes; earned the certificate."] },
-    { "org": "turner & townsend / cbre", "where": "indianapolis, in", "role": "project management intern, eli lilly account", "when": "jun 2026 – aug 2026",
-      "notes": ["audited a 1,200-file sharepoint library across 857 projects, 100 buildings and 5 us sites.", "interviewed 20+ staff to set naming and retention standards, cutting 26 top-level folders to 5.", "wrote a python tool with approval gating and audit logging that reorganised the library in minutes, not weeks.", "supported 3 pms across 30+ owner meetings, capital project budget reviews and 10 site visits."] },
-    { "org": "viasat", "where": "west lafayette, in", "role": "data science researcher", "when": "jan 2025 – may 2025",
-      "notes": ["merged and cleaned 4+ leo tracking datasets in sql.", "analysed 30,000+ orbital records in python to find collision-risk patterns.", "set up a kanban workflow with wip limits for the research team."] },
-    { "org": "best buy", "where": "bellevue, wa", "role": "retail sales advisor", "when": "may 2025 – aug 2025",
+  "Work": [
+    { "org": "CBRE", "where": "National program", "role": "Capital Markets Fellow", "when": "Aug 2026 – Sep 2026",
+      "notes": ["1 of 40 fellows picked nationally from 800 applicants for a 6-week capital markets program.", "Weekly sessions on debt structuring, capital stacks and five asset classes; earned the certificate."] },
+    { "org": "Turner & Townsend / CBRE", "where": "Indianapolis, IN", "role": "Project Management Intern, Eli Lilly account", "when": "Jun 2026 – Aug 2026",
+      "notes": ["Audited a 1,200-file SharePoint library across 857 projects, 100 buildings and 5 US sites.", "Interviewed 20+ staff to set naming and retention standards, cutting 26 top-level folders to 5.", "Wrote a Python tool with approval gating and audit logging that reorganised the library in minutes, not weeks.", "Supported 3 PMs across 30+ owner meetings, capital project budget reviews and 10 site visits."] },
+    { "org": "Viasat", "where": "West Lafayette, IN", "role": "Data Science Researcher", "when": "Jan 2025 – May 2025",
+      "notes": ["Merged and cleaned 4+ LEO tracking datasets in SQL.", "Analysed 30,000+ orbital records in Python to find collision-risk patterns.", "Set up a Kanban workflow with WIP limits for the research team."] },
+    { "org": "Best Buy", "where": "Bellevue, WA", "role": "Retail Sales Advisor", "when": "May 2025 – Aug 2025",
       "notes": ["$200k+ in sales on a high-volume floor."] },
-    { "org": "purdue hall of music", "where": "west lafayette, in", "role": "student event tech", "when": "sep 2024 – present",
-      "notes": ["$500k+ of av equipment and logistics for live events of 10,000+ people."] }
+    { "org": "Purdue Hall of Music", "where": "West Lafayette, IN", "role": "Student Event Tech", "when": "Sep 2024 – present",
+      "notes": ["$500k+ of AV equipment and logistics for live events of 10,000+ people."] }
   ],
-  "leadership & involvement": [
-    { "org": "student managed investment fund (smif)", "role": "fx & macro analyst, fixed income & macro", "when": "aug 2026 – present",
-      "notes": ["biweekly macro reports on rates, inflation, fed policy and fx.", "credit report on caterpillar for the fund's first corporate bond.", "dcf, simulation and comps valuations for a $600k+ real-money portfolio."] },
-    { "org": "blackrock for universities", "role": "portfolio construction program", "when": "oct 2026",
-      "notes": ["4-week program with blackrock investment professionals; trained on aladdin (portfolio 360)."] }
+  "Leadership & involvement": [
+    { "org": "Student Managed Investment Fund (SMIF)", "role": "FX & Macro Analyst, Fixed Income & Macro", "when": "Aug 2026 – present",
+      "notes": ["Biweekly macro reports on rates, inflation, Fed policy and FX.", "Credit report on Caterpillar for the fund's first corporate bond.", "DCF, simulation and comps valuations for a $600k+ real-money portfolio."] },
+    { "org": "BlackRock for Universities", "role": "Portfolio construction program", "when": "Oct 2026",
+      "notes": ["4-week program with BlackRock investment professionals; trained on Aladdin (Portfolio 360)."] }
   ],
-  "skills": [
-    ["code & data", "python, r, c++, javascript, html/css, sql, pandas, numpy, matplotlib"],
-    ["software", "excel, git, tableau, photoshop, premiere pro, ms project, smartsheet"],
-    ["coursework", "real analysis, linear algebra, odes, econometrics, financial econ, game theory"],
-    ["languages", "english, french, italian"]
+  "Skills": [
+    ["Code & data", "Python, R, C++, JavaScript, HTML/CSS, SQL, pandas, NumPy, Matplotlib"],
+    ["Software", "Excel, Git, Tableau, Photoshop, Premiere Pro, MS Project, Smartsheet"],
+    ["Coursework", "Real analysis, linear algebra, ODEs, econometrics, financial econ, game theory"],
+    ["Languages", "English, French, Italian"]
   ]
 }

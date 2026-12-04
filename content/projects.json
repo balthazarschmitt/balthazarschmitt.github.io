@@ -1,11 +1,11 @@
 [
-  { "repo": "Refractory", "title": "refractory", "kind": "c++20, opengl, imgui",
-    "text": "an open-source node-based photo editor: 45k lines, 110+ image nodes, raw decoding, colour management, gpu shaders." },
-  { "title": "market-making bot", "kind": "python, asyncio, websockets",
-    "text": "a live market maker on prediction markets with a two-process risk engine and 393 unit tests. not public." },
-  { "title": "this website", "kind": "javascript, webgl",
-    "text": "the solar system behind this page: real planet positions for today, real stars, drawn in text. ported from my desktop background." },
-  { "repo": "boids-cpp", "title": "boids", "kind": "c++, sfml", "text": "flocking simulation." },
-  { "repo": "DLA-cpp", "title": "dla", "kind": "c++", "text": "diffusion-limited aggregation." },
-  { "repo": "Bezier-Curves", "title": "bézier curves", "kind": "c++, sfml", "text": "n-point bézier curves you can drag around." }
+  { "repo": "Refractory", "title": "Refractory", "kind": "C++20, OpenGL, ImGui",
+    "text": "An open-source node-based photo editor: 45k lines, 110+ image nodes, RAW decoding, colour management, GPU shaders." },
+  { "title": "Market-making bot", "kind": "Python, asyncio, WebSockets",
+    "text": "A live market maker on prediction markets with a two-process risk engine and 393 unit tests. Not public." },
+  { "title": "This website", "kind": "JavaScript, WebGL",
+    "text": "The solar system behind this page: real planet positions for today, real stars, drawn in text. Ported from my desktop background." },
+  { "repo": "boids-cpp", "title": "Boids", "kind": "C++, SFML", "text": "Flocking simulation." },
+  { "repo": "DLA-cpp", "title": "DLA", "kind": "C++", "text": "Diffusion-limited aggregation." },
+  { "repo": "Bezier-Curves", "title": "Bézier curves", "kind": "C++, SFML", "text": "N-point Bézier curves you can drag around." }
 ]

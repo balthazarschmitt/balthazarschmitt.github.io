@@ -25,7 +25,7 @@ const ELEM = [
 ];
 const RAD = [0.075, 0.125, 0.13, 0.095, 0.44, 0.37, 0.25, 0.245, 0.07, 0.05];
 const SUNR = 0.42;
-const PNAME = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'ceres'];
+const PNAME = ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Ceres'];
 const PLC = [0xa39a93, 0xd9c7a0, 0x5d84a0, 0xc0603f, 0xcdb59b, 0xd8c493, 0xa3c7c6, 0x86afc9, 0xd9bfa5, 0x9a948d];
 const POLE = [[318.2, 83.0], [30.2, 88.8], [90.0, 66.56], [352.9, 63.3], [247.8, 87.8], [79.5, 61.9], [257.6, 7.7], [319.2, 62.0], [137.4, -22.8], [11.2, 81.6]];
 const W = [[329.5988, 6.1385108], [160.20, -1.4813688], [280.46061837, 360.98564736629], [176.049863, 350.891982443], [284.95, 870.536],
@@ -50,7 +50,7 @@ const MD = [
   ['proteus', NEPTUNE, 0x78716b, 210.0, 117700, 0.001, 357.2, 297.4, 0.6, 355.5, 1.1229, 6.5, 13.1, 0, 299.36, 43.46, 1],
   ['nereid', NEPTUNE, 0xa49d96, 178.0, 5513900, 0.751, 296.8, 318.5, 5.1, 319.5, 360.133039, 7990.433, 9426.334, 7304.5, 0, 0, 0],
 ].map(([name, par, col, Rkm, akm, e, w, M, i, node, P, Paps, Pnode, ep, pra, pdec, frame]) =>
-  ({ name, par, col, Rkm, akm, e, w, M, i, node, P, Paps, Pnode, ep, pra, pdec, frame }));
+  ({ name: name[0].toUpperCase() + name.slice(1), par, col, Rkm, akm, e, w, M, i, node, P, Paps, Pnode, ep, pra, pdec, frame }));
 const MOONMAP = ['moon', 'io', 'europa', 'ganymede', 'callisto', 'charon', 'phobos', null, null, 'rhea', 'iapetus', null, null, null, 'triton', null, null];
 const PLMAP = ['mercury', 'venus', 'earth_daymap', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'ceres'];
 const TMOON = NPL;
@@ -717,10 +717,10 @@ export function createSolar() {
       const [la, lo] = feSub([Math.cos(bet) * Math.cos(lam), Math.cos(bet) * Math.sin(lam), Math.sin(bet)]), w = feGround(la, lo, 0.2 * FE_R);
       view(sunw, sunv);
       sphere(view(w, [0, 0, 0]), 0.11, [0, 0, 1], lo + Math.PI, TMOON, 0xcfc8c2, -1);
-      feTag(w, 'moon', fin(0xcfc8c2, 0.55));
+      feTag(w, 'Moon', fin(0xcfc8c2, 0.55));
     }
     view(sunw, sunv); sunr = 0.13; drawSun(); sunr = SUNR;
-    feTag(sunw, 'sun', fin(0xffb59a, 0.6));
+    feTag(sunw, 'Sun', fin(0xffb59a, 0.6));
   }
 
   // ---- frame ----
@@ -764,7 +764,7 @@ export function createSolar() {
       if (i >= HM && i < VOY && MD[i - HM].par !== tpar) continue;
       if (i >= NPL && i < HM) { const au = cometPos(com[i - NPL], d, tmpw); if (dot(au, au) > 36) continue; }
       if (i === VOY && tgt === 300) continue;
-      const nm = i < NPL ? PNAME[i] : i === VOY ? 'voyager 1' : i >= HM ? MD[i - HM].name : com[i - NPL].halley ? 'halley' : 'comet';
+      const nm = i < NPL ? PNAME[i] : i === VOY ? 'Voyager 1' : i >= HM ? MD[i - HM].name : com[i - NPL].halley ? 'Halley' : 'Comet';
       const tg = i < NPL ? i : i === VOY ? 300 : i >= HM ? 200 + i - HM : 100 + i - NPL;
       const base = i < NPL ? PLC[i] : i === VOY ? 0xd9cbb4 : i >= HM ? MD[i - HM].col : 0xf2e6dc;
       const col = fin(base, tg === tgt ? 0.8 : LIGHT ? 0.5 : 0.32);
@@ -778,12 +778,12 @@ export function createSolar() {
     const iso = ut.toISOString(), ds = spd === 6 ? `${iso.slice(0, 10)} ${iso.slice(11, 16)}` : iso.slice(0, 10);
     let fo = '';
     const len3 = a => Math.sqrt(dot(a, a)).toFixed(2);
-    if (tgt >= 0 && tgt < NPL) fo = `${PNAME[tgt]} ${len3(A[tgt])} au   `;
-    else if (tgt >= 100 && tgt - 100 < com.length) fo = `${com[tgt - 100].halley ? 'halley' : 'comet'} ${len3(cometPos(com[tgt - 100], d, tmpw))} au   `;
-    else if (tgt >= 200 && tgt < 200 + NMOON) { const pp = MD[tgt - 200].par; fo = `${MD[tgt - 200].name} (${PNAME[pp]}) ${len3(A[pp])} au   `; }
-    else if (tgt === 300) fo = `voyager 1 ${len3(voyAU(tmpw))} au   `;
-    if (fe) fo = 'flat earth (joke)   ';
-    const lk = anc >= 0 || t < ancMsg ? `   angle: ${anc === tgt ? 'stars' : anc < 0 ? 'sun' : PNAME[anc]}` : '';
+    if (tgt >= 0 && tgt < NPL) fo = `${PNAME[tgt]} ${len3(A[tgt])} AU   `;
+    else if (tgt >= 100 && tgt - 100 < com.length) fo = `${com[tgt - 100].halley ? 'Halley' : 'Comet'} ${len3(cometPos(com[tgt - 100], d, tmpw))} AU   `;
+    else if (tgt >= 200 && tgt < 200 + NMOON) { const pp = MD[tgt - 200].par; fo = `${MD[tgt - 200].name} (${PNAME[pp]}) ${len3(A[pp])} AU   `; }
+    else if (tgt === 300) fo = `Voyager 1 ${len3(voyAU(tmpw))} AU   `;
+    if (fe) fo = 'Flat Earth (joke)   ';
+    const lk = anc >= 0 || t < ancMsg ? `   angle: ${anc === tgt ? 'stars' : anc < 0 ? 'Sun' : PNAME[anc]}` : '';
     const buf = `${fo}${ds}  ${SPEEDNAME[spd]}${lk}${orbit ? '   orbiting' : ''}`;
     stc0 = (SCOLS - buf.length) >> 1; stc1 = stc0 + buf.length;
     text(stc0, SROWS - 2 - statusLift, buf, fin(0xd6cdc6, t < msgT ? 0.9 : LIGHT ? 0.4 : 0.2));
