@@ -72,6 +72,15 @@ addEventListener('popstate', () => {
   go(VIEWS[p] ? p : 'home', false);
 });
 
+// phones: scrolling the bottom sheet slides it up to the menu; back at the top it drops down again
+const panelEl = $('#panel');
+panelEl.addEventListener('scroll', () => {
+  if (phone() && panelEl.scrollTop > 8) panelEl.classList.add('full');
+  else if (panelEl.scrollTop === 0) panelEl.classList.remove('full');
+}, { passive: true });
+const menuHeight = () => document.documentElement.style.setProperty('--menu-h', `${$('.menu').offsetHeight}px`);
+menuHeight(); addEventListener('resize', menuHeight);
+
 // ---- free roam ----
 function liftStatus() {   // keep the status line clear of the touch buttons
   if (!eng) return;

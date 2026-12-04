@@ -5,7 +5,8 @@ const [w, h] = size.split('x').map(Number);
 const b = await puppeteer.launch({ executablePath: '/opt/helium/helium', headless: 'new',
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--hide-scrollbars'] });
 const p = await b.newPage();
-await p.setViewport({ width: w, height: h, deviceScaleFactor: w < 600 ? 2 : 1, isMobile: w < 600, hasTouch: w < 600 });
+const mob = Math.min(w, h) < 600;
+await p.setViewport({ width: w, height: h, deviceScaleFactor: mob ? 2 : 1, isMobile: mob, hasTouch: mob });
 await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: light ? 'light' : 'dark' }]);
 p.on('console', m => { if (['error', 'warn'].includes(m.type())) console.log('console', m.type(), m.text()); });
 p.on('pageerror', e => console.log('pageerror', e.message));

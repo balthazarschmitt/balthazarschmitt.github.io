@@ -27,7 +27,7 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
 
   let dpr = 1;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);   // 3x phones: same look, half the pixels
     const w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
     if (canvas.width === w && canvas.height === h) return;
     canvas.width = w; canvas.height = h;

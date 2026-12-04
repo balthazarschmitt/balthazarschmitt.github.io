@@ -7,6 +7,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, input, textarea, summary { touch-action: manipulation; }   /* no double-tap zoom on controls */
 body { overflow: hidden; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
 a:hover { color: var(--acc2); text-decoration-color: currentColor; }
@@ -133,14 +135,19 @@ body.roam .menu ul, body.roam .menu .home { opacity: 0.35; }
 /* ---- phone: panel becomes a bottom sheet, body sits in the top half ---- */
 @media (max-width: 760px) {
   :root { --nav-h: 2.8rem; font-size: 13px; }
-  .menu { gap: 0.6rem; padding: 0 0 0 0.9rem; }
+  /* the menu wraps onto two lines instead of scrolling sideways */
+  .menu { height: auto; min-height: var(--nav-h); flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem;
+    padding: calc(0.55rem + env(safe-area-inset-top)) 0.9rem 0.55rem; }
   .menu .home { display: none; }
-  .menu ul { gap: 1rem; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding-right: 1.2rem;
-    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .menu ul::-webkit-scrollbar { display: none; }
-  .roam-btn { padding: 0.2em 0.9rem 0.2em 0.4em; white-space: nowrap; margin: 0; }
+  .menu ul { flex-wrap: wrap; gap: 0.35rem 1.1rem; flex: 1 1 0; min-width: 0; }
+  .menu a { display: inline-block; padding: 0.15rem 0; }
+  .roam-btn { padding: 0.15rem 0; border: 0; white-space: nowrap; margin-left: auto; }
+  body[data-route='home'] .menu ul { display: none; }
+  /* pages are a bottom sheet; scrolling it slides it up to the menu (main.js toggles .full) */
   .panel, .panel-photography { --pw: 100vw; top: 44dvh; left: 0; width: 100vw; border-left: 0; border-top: 1px solid var(--line);
-    padding: 1.4rem 1.2rem calc(3rem + env(safe-area-inset-bottom)); }
+    padding: 1.4rem 1.2rem calc(3rem + env(safe-area-inset-bottom)); transition: transform 0.55s cubic-bezier(.2,.7,.2,1), opacity 0.4s, top 0.35s ease; }
+  .panel.full { top: var(--menu-h, 5rem); }
+  .tx input, .tx textarea { font-size: 16px; }   /* smaller text makes iOS zoom the page on focus */
   .panel.out, body.roam .panel { transform: translateY(104%); }
   .panel-home { top: auto; left: 0; border: 0; padding: 0 1.2rem 3.6rem; }
   .ph { margin-bottom: 1rem; }
@@ -148,5 +155,16 @@ body.roam .menu ul, body.roam .menu .home { opacity: 0.35; }
   .credits { left: 0.9rem; bottom: 0.5rem; }
   body:not([data-route='home']) .credits { display: none; }
   .photos { columns: 2; }
+}
+/* phones held sideways: little height, so a compact home and panel */
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel { padding-top: calc(var(--nav-h) + 0.8rem); padding-right: max(2rem, env(safe-area-inset-right)); }
+  .panel-home { padding: 0 0 1.6rem max(1.6rem, env(safe-area-inset-left)); }
+  .name { font-size: 1.6rem; }
+  .tag { margin: 0.3rem 0 0; }
+  .today { display: none; }
+  .hero-menu ul { margin-bottom: 0.5rem; }
+  .menu { padding-left: max(1.4rem, env(safe-area-inset-left)); padding-right: max(1.4rem, env(safe-area-inset-right)); }
+  .credits { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
