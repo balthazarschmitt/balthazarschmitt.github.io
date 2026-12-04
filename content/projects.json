@@ -1,0 +1,11 @@
+[
+  { "repo": "Refractory", "title": "refractory", "kind": "c++20, opengl, imgui",
+    "text": "an open-source node-based photo editor: 45k lines, 110+ image nodes, raw decoding, colour management, gpu shaders." },
+  { "title": "market-making bot", "kind": "python, asyncio, websockets",
+    "text": "a live market maker on prediction markets with a two-process risk engine and 393 unit tests. not public." },
+  { "title": "this website", "kind": "javascript, webgl",
+    "text": "the solar system behind this page: real planet positions for today, real stars, drawn in text. ported from my desktop background." },
+  { "repo": "boids-cpp", "title": "boids", "kind": "c++, sfml", "text": "flocking simulation." },
+  { "repo": "DLA-cpp", "title": "dla", "kind": "c++", "text": "diffusion-limited aggregation." },
+  { "repo": "Bezier-Curves", "title": "bézier curves", "kind": "c++, sfml", "text": "n-point bézier curves you can drag around." }
+]

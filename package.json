@@ -1,0 +1,18 @@
+{
+  "name": "balthazar-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/build-assets.mjs",
+    "pages": "node scripts/build-pages.mjs",
+    "dev": "node scripts/build-pages.mjs && vite",
+    "build": "node scripts/build-pages.mjs && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "puppeteer-core": "^26.0.0",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1"
+  }
+}

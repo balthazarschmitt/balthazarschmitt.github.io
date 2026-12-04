@@ -1,0 +1,29 @@
+{
+  "education": [
+    { "org": "purdue university", "where": "west lafayette, in", "role": "b.s. mathematics & economics (mathematical economics)", "when": "graduating may 2028", "notes": ["dean's list & semester honors"] }
+  ],
+  "work": [
+    { "org": "cbre", "where": "national program", "role": "capital markets fellow", "when": "aug 2026 – sep 2026",
+      "notes": ["1 of 40 fellows picked nationally from 800 applicants for a 6-week capital markets program.", "weekly sessions on debt structuring, capital stacks and five asset classes; earned the certificate."] },
+    { "org": "turner & townsend / cbre", "where": "indianapolis, in", "role": "project management intern, eli lilly account", "when": "jun 2026 – aug 2026",
+      "notes": ["audited a 1,200-file sharepoint library across 857 projects, 100 buildings and 5 us sites.", "interviewed 20+ staff to set naming and retention standards, cutting 26 top-level folders to 5.", "wrote a python tool with approval gating and audit logging that reorganised the library in minutes, not weeks.", "supported 3 pms across 30+ owner meetings, capital project budget reviews and 10 site visits."] },
+    { "org": "viasat", "where": "west lafayette, in", "role": "data science researcher", "when": "jan 2025 – may 2025",
+      "notes": ["merged and cleaned 4+ leo tracking datasets in sql.", "analysed 30,000+ orbital records in python to find collision-risk patterns.", "set up a kanban workflow with wip limits for the research team."] },
+    { "org": "best buy", "where": "bellevue, wa", "role": "retail sales advisor", "when": "may 2025 – aug 2025",
+      "notes": ["$200k+ in sales on a high-volume floor."] },
+    { "org": "purdue hall of music", "where": "west lafayette, in", "role": "student event tech", "when": "sep 2024 – present",
+      "notes": ["$500k+ of av equipment and logistics for live events of 10,000+ people."] }
+  ],
+  "leadership & involvement": [
+    { "org": "student managed investment fund (smif)", "role": "fx & macro analyst, fixed income & macro", "when": "aug 2026 – present",
+      "notes": ["biweekly macro reports on rates, inflation, fed policy and fx.", "credit report on caterpillar for the fund's first corporate bond.", "dcf, simulation and comps valuations for a $600k+ real-money portfolio."] },
+    { "org": "blackrock for universities", "role": "portfolio construction program", "when": "oct 2026",
+      "notes": ["4-week program with blackrock investment professionals; trained on aladdin (portfolio 360)."] }
+  ],
+  "skills": [
+    ["code & data", "python, r, c++, javascript, html/css, sql, pandas, numpy, matplotlib"],
+    ["software", "excel, git, tableau, photoshop, premiere pro, ms project, smartsheet"],
+    ["coursework", "real analysis, linear algebra, odes, econometrics, financial econ, game theory"],
+    ["languages", "english, french, italian"]
+  ]
+}

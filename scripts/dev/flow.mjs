@@ -1,0 +1,42 @@
+// Dev check: click through the site in headless Helium and screenshot each step.
+import puppeteer from 'puppeteer-core';
+const out = process.argv[2], base = 'http://localhost:5173/';
+const b = await puppeteer.launch({ executablePath: '/opt/helium/helium', headless: 'new', args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--hide-scrollbars'] });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const errs = [];
+async function page(w, h, mobile, light) {
+  const p = await b.newPage();
+  await p.setViewport({ width: w, height: h, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: light ? 'light' : 'dark' }]);
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errs.push(m.text()); });
+  return p;
+}
+const p = await page(1440, 900, false, false);
+await p.goto(base, { waitUntil: 'networkidle0' }); await wait(2500);
+await p.click('.hero-menu a[data-route="music"]'); await wait(1200); await p.screenshot({ path: `${out}/f1-midflight.png` });
+await wait(2500); await p.screenshot({ path: `${out}/f2-music.png` });
+console.log('url', p.url(), 'title', await p.title());
+await p.click('.roam-btn'); await wait(2000);
+await p.keyboard.press('+'); await p.keyboard.press('+'); await wait(800);
+await p.screenshot({ path: `${out}/f3-roam.png` });
+console.log('roam url', p.url(), 'hidden ui', await p.$eval('.roam-ui', e => e.hidden));
+await p.keyboard.press('Escape'); await wait(2500);
+console.log('after esc', p.url(), await p.evaluate(() => document.body.className));
+await p.goBack(); await wait(2500);
+console.log('after back', p.url(), await p.evaluate(() => document.body.dataset.route));
+await p.click('.hero-menu a[data-route="photography"]'); await wait(3000);
+await p.click('.ph-a[data-i="2"]'); await wait(1500);
+await p.keyboard.press('ArrowRight'); await wait(1200);
+await p.screenshot({ path: `${out}/f4-viewer.png` });
+console.log('viewer', await p.$eval('.vcap', e => e.textContent));
+await p.keyboard.press('Escape'); await wait(300);
+console.log('viewer open after esc', await p.$eval('.viewer', e => e.open));
+const m = await page(390, 844, true, true);
+await m.goto(base + 'contact/', { waitUntil: 'networkidle0' }); await wait(3000);
+await m.screenshot({ path: `${out}/f5-phone-contact-light.png` });
+await m.tap('.roam-btn'); await wait(2000);
+await m.tap('[data-act="faster"]'); await wait(500);
+await m.screenshot({ path: `${out}/f6-phone-roam.png` });
+console.log('errors', errs);
+await b.close();

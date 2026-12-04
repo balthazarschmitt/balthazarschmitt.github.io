@@ -1,0 +1,299 @@
+[
+ {
+  "id": "01",
+  "alt": "Three biplanes trailing smoke in formation beside a towering cloud",
+  "w": 2965,
+  "h": 4448,
+  "small": "photos/01-800.webp",
+  "large": "photos/01-2000.webp",
+  "color": "rgb(56,88,104)"
+ },
+ {
+  "id": "02",
+  "alt": "Red and white lighthouse on a mossy granite outcrop under a blue sky",
+  "w": 3084,
+  "h": 4626,
+  "small": "photos/02-800.webp",
+  "large": "photos/02-2000.webp",
+  "color": "rgb(24,104,136)"
+ },
+ {
+  "id": "03",
+  "alt": "A wall tent and campfire in a green clearing, seen from above through pine branches",
+  "w": 3648,
+  "h": 4864,
+  "small": "photos/03-800.webp",
+  "large": "photos/03-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "04",
+  "alt": "A city skyline in golden haze, seen from a plane window past the wingtip",
+  "w": 5472,
+  "h": 3648,
+  "small": "photos/04-800.webp",
+  "large": "photos/04-2000.webp",
+  "color": "rgb(40,24,24)"
+ },
+ {
+  "id": "05",
+  "alt": "A white cargo 747 being loaded on an airport apron at dawn",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/05-800.webp",
+  "large": "photos/05-2000.webp",
+  "color": "rgb(248,232,216)"
+ },
+ {
+  "id": "06",
+  "alt": "An airport control tower glowing through an airplane window",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/06-800.webp",
+  "large": "photos/06-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "07",
+  "alt": "A person hugging the trunk of a giant redwood",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/07-800.webp",
+  "large": "photos/07-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "08",
+  "alt": "Sea stacks and surf seen through the mouth of a dark sea cave",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/08-800.webp",
+  "large": "photos/08-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "09",
+  "alt": "A hiker in a red jacket standing on a sand dune in fog",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/09-800.webp",
+  "large": "photos/09-2000.webp",
+  "color": "rgb(200,184,184)"
+ },
+ {
+  "id": "10",
+  "alt": "A single wind turbine over a snowfield against a deep blue sky",
+  "w": 2581,
+  "h": 3441,
+  "small": "photos/10-800.webp",
+  "large": "photos/10-2000.webp",
+  "color": "rgb(8,72,104)"
+ },
+ {
+  "id": "11",
+  "alt": "Glaciated peaks catching the last pink light of evening",
+  "w": 5084,
+  "h": 3389,
+  "small": "photos/11-800.webp",
+  "large": "photos/11-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "12",
+  "alt": "A jagged snowy ridgeline under streaks of cirrus at dusk",
+  "w": 5239,
+  "h": 3493,
+  "small": "photos/12-800.webp",
+  "large": "photos/12-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "13",
+  "alt": "A snow-capped volcano silhouetted by sunset above layered ridges",
+  "w": 4431,
+  "h": 3545,
+  "small": "photos/13-800.webp",
+  "large": "photos/13-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "14",
+  "alt": "An autumn road reflected in a car's side mirror",
+  "w": 3670,
+  "h": 5496,
+  "small": "photos/14-800.webp",
+  "large": "photos/14-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "15",
+  "alt": "Two people sitting on the edge of a pink granite cliff above the sea",
+  "w": 3670,
+  "h": 5496,
+  "small": "photos/15-800.webp",
+  "large": "photos/15-2000.webp",
+  "color": "rgb(184,184,184)"
+ },
+ {
+  "id": "16",
+  "alt": "A city's lights in a valley under a pink sunset sky, seen from the foothills",
+  "w": 3670,
+  "h": 4893,
+  "small": "photos/16-800.webp",
+  "large": "photos/16-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "17",
+  "alt": "The sun setting behind clouds over a river bend and a small town",
+  "w": 3648,
+  "h": 4864,
+  "small": "photos/17-800.webp",
+  "large": "photos/17-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "18",
+  "alt": "Black and white: bare branches framing a foggy beach and waves",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/18-800.webp",
+  "large": "photos/18-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "19",
+  "alt": "A mountain with a long rock slide reflected in a still, misty lake",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/19-800.webp",
+  "large": "photos/19-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "20",
+  "alt": "A root-covered trail through a spruce forest",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/20-800.webp",
+  "large": "photos/20-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "21",
+  "alt": "A gravel trail between pines leading to granite spires at dusk",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/21-800.webp",
+  "large": "photos/21-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "22",
+  "alt": "Granite spires rising out of a pine forest, rolling hills behind",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/22-800.webp",
+  "large": "photos/22-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "23",
+  "alt": "A summit pole wrapped in colourful cloth above granite spires",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/23-800.webp",
+  "large": "photos/23-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "24",
+  "alt": "A skier on a sunny slope, seen from a chairlift",
+  "w": 3648,
+  "h": 4864,
+  "small": "photos/24-800.webp",
+  "large": "photos/24-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "25",
+  "alt": "A half moon over a snowy mountain range in a deep blue sky",
+  "w": 5472,
+  "h": 2958,
+  "small": "photos/25-800.webp",
+  "large": "photos/25-2000.webp",
+  "color": "rgb(8,40,72)"
+ },
+ {
+  "id": "26",
+  "alt": "A snowy peak with ski runs, its summit lit by early sun",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/26-800.webp",
+  "large": "photos/26-2000.webp",
+  "color": "rgb(40,56,72)"
+ },
+ {
+  "id": "27",
+  "alt": "The moon above snowy mountains glowing orange at sunrise",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/27-800.webp",
+  "large": "photos/27-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "28",
+  "alt": "A person sitting on a grassy bluff above sea stacks at sunset",
+  "w": 5788,
+  "h": 3859,
+  "small": "photos/28-800.webp",
+  "large": "photos/28-2000.webp",
+  "color": "rgb(248,248,248)"
+ },
+ {
+  "id": "29",
+  "alt": "A natural rock arch over a cove, lit by low sun through the trees",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/29-800.webp",
+  "large": "photos/29-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "30",
+  "alt": "Looking up the trunk of a huge redwood behind a wooden fence",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/30-800.webp",
+  "large": "photos/30-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "31",
+  "alt": "Redwood trunks converging toward the sky, seen from the forest floor",
+  "w": 3648,
+  "h": 5472,
+  "small": "photos/31-800.webp",
+  "large": "photos/31-2000.webp",
+  "color": "rgb(8,8,8)"
+ },
+ {
+  "id": "32",
+  "alt": "A rocky coastline with a pointed sea stack in warm evening light",
+  "w": 3576,
+  "h": 5364,
+  "small": "photos/32-800.webp",
+  "large": "photos/32-2000.webp",
+  "color": "rgb(24,8,8)"
+ },
+ {
+  "id": "33",
+  "alt": "Black and white: a lone figure on a beach framed by a cave opening",
+  "w": 3367,
+  "h": 5051,
+  "small": "photos/33-800.webp",
+  "large": "photos/33-2000.webp",
+  "color": "rgb(8,8,8)"
+ }
+]
