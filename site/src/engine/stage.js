@@ -63,7 +63,7 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
   if (reducedMotion) eng.idle = false;
 
   // ---- input: drag turns/tilts, pinch zooms (twist turns), tap picks, long-press on Earth = flat earth ----
-  const pts = new Map(); let moved = 0, pinch = null, lp = null, wheelOK = false;
+  const pts = new Map(); let moved = 0, pinch = null, lp = null, gs = 1;
   const at = e => [e.clientX * dpr, e.clientY * dpr];
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
@@ -106,11 +106,20 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
     }
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', e => { if (!wheelOK) return; e.preventDefault(); eng.zoomBy(Math.exp(-e.deltaY * 0.004)); }, { passive: false });
+  // wheel and trackpad zoom the solar system on every page, never the page itself. A trackpad pinch arrives as a
+  // wheel event with ctrlKey and small deltas; Firefox can report the wheel in lines rather than pixels.
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    eng.zoomBy(Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.004)));
+  }, { passive: false });
+  // Safari sends trackpad pinches as gesture events. On iPhone the same pinch also arrives as touches, which the
+  // pointer handlers already zoom with, so only zoom here when no touch is down.
+  canvas.addEventListener('gesturestart', e => { e.preventDefault(); gs = 1; });
+  canvas.addEventListener('gesturechange', e => { e.preventDefault(); if (!pts.size) eng.zoomBy(e.scale / gs); gs = e.scale; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
   return {
     eng, dpr: () => dpr,
-    set wheelZoom(v) { wheelOK = v; },
   };
 }

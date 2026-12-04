@@ -90,7 +90,7 @@ const roamBtn = $('.roam-btn'), roamUI = $('.roam-ui');
 function setRoam(on, push = true) {
   if (on === roam) return;
   roam = on; document.body.classList.toggle('roam', on); roamBtn.setAttribute('aria-pressed', on); roamUI.hidden = !on;
-  if (eng) { eng.showStatus = on; stage.wheelZoom = on; if (!on && eng.flatEarth) eng.toggleFlatEarth(); }
+  if (eng) { eng.showStatus = on; if (!on && eng.flatEarth) eng.toggleFlatEarth(); }
   if (on) requestAnimationFrame(liftStatus);
   if (on) {
     if (push) history.pushState({ roam: 1 }, '', '#roam');
@@ -229,7 +229,7 @@ createStage($('#sky'), { reducedMotion: reduced, onPick, onLongPick }).then(s =>
   stage = s; eng = s.eng;
   if (import.meta.env.DEV) window.__stage = s;   // for scripts/dev
   fly(route, true);
-  if (roam) { eng.showStatus = true; stage.wheelZoom = true; eng.fly({ target: eng.target, ox: 0, oy: 0, dur: 0 }); liftStatus(); }
+  if (roam) { eng.showStatus = true; eng.fly({ target: eng.target, ox: 0, oy: 0, dur: 0 }); liftStatus(); }
   pageInit();
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!roam) { const o = offsets(route); eng.setOffset(o.ox, o.oy); } }, 120); });
 }).catch(e => { console.error(e); document.body.classList.add('nogl'); });
