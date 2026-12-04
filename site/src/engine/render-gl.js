@@ -42,6 +42,7 @@ export function createRenderer(canvas) {
   };
   const gridTex = mkTex(0), atlasTex = mkTex(1);
   gl.uniform1i(U('grid'), 0); gl.uniform1i(U('atlas'), 1);
+  gl.uniform3fv(U('bgTop'), hex3(0x13100e)); gl.uniform3fv(U('bgBot'), hex3(0x0b0908));
   let pix = null, cols = 0, rows = 0;
 
   function atlas(cw, chh) {
@@ -60,20 +61,15 @@ export function createRenderer(canvas) {
   }
 
   return {
-    /** layout from engine.resize(); light: theme */
-    layout(L, light) {
+    /** layout from engine.resize() */
+    layout(L) {
       cols = L.cols; rows = L.rows; pix = new Uint8Array(cols * rows * 4);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gridTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, pix);
       gl.uniform2f(U('gsize'), cols, rows); gl.uniform2f(U('cell'), L.cw, L.ch); gl.uniform2f(U('origin'), L.ox, L.oy);
       gl.uniform2f(U('res'), canvas.width, canvas.height);
-      this.theme(light);
       atlas(L.cw, L.ch);
-    },
-    theme(light) {
-      gl.uniform3fv(U('bgTop'), hex3(light ? 0xfff5ef : 0x13100e));
-      gl.uniform3fv(U('bgBot'), hex3(light ? 0xf6e9e2 : 0x0b0908));
     },
     draw(grid) {
       const { ch, col } = grid, n = cols * rows;

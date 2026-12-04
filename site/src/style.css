@@ -5,10 +5,6 @@
   color-scheme: dark;
   font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.6;
 }
-@media (prefers-color-scheme: light) {
-  :root { --bg: #fff5ef; --fg: #2b211c; --dim: #7a6c64; --faint: #cdbfb6; --acc: #007a68; --acc2: #007a68;
-    --panel: rgb(255 245 239 / 0.94); --line: rgb(43 33 28 / 0.12); --hover: rgb(43 33 28 / 0.05); color-scheme: light; }
-}
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
 body { overflow: hidden; -webkit-font-smoothing: antialiased; }

@@ -107,7 +107,7 @@ const VOY_RA = 258.3 * D2R, VOY_DEC = 12.0 * D2R, VOY_D0 = Date.UTC(2026, 10, 15
 
 export function createSolar() {
   // ---- state ----
-  let LIGHT = false, mono = false;
+  const LIGHT = false, mono = false;   // the site is always dark; the light and mono looks stay as in solar.c
   let SCW = 7, SCH = 14, SCOLS = 0, SROWS = 0, SOX = 0, SOY = 0, bw = 0, bh = 0;
   let gch, gcol, gz;
   let d = 0, t = 0;                       // sim days since J2000; real seconds running
@@ -857,8 +857,6 @@ export function createSolar() {
       const n = SCOLS * SROWS; gch = new Uint8Array(n); gcol = new Int32Array(n); gz = new Float32Array(n);
       return { cols: SCOLS, rows: SROWS, cw: SCW, ch: SCH, ox: SOX, oy: SOY };
     },
-    setTheme(light, isMono = false) { LIGHT = light; mono = isMono; },
-    get light() { return LIGHT; },
     grid() { return { ch: gch, col: gcol, cols: SCOLS, rows: SROWS }; },
     /** advance by dt seconds and rasterise */
     step(dt) {

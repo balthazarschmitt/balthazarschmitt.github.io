@@ -21,8 +21,6 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
   const renderer = createRenderer(canvas);
   if (!renderer) return null;
   const eng = createSolar();
-  const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
-  eng.setTheme(lightQuery.matches);
   const stars = await fetch(`${BASE}data/stars.bin`).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
   eng.init(stars);
   fetch(`${BASE}data/saturn_ring.bin`).then(r => r.arrayBuffer()).then(b => eng.setRing(b)).catch(() => {});
@@ -31,15 +29,14 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     const w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
-    if (canvas.width === w && canvas.height === h && canvas.dataset.light === String(eng.light)) return;
-    canvas.width = w; canvas.height = h; canvas.dataset.light = String(eng.light);
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w; canvas.height = h;
     const cell = (window.innerWidth < 600 ? 6 : 7) * dpr;
-    renderer.layout(eng.resize(w, h, cell), eng.light);
+    renderer.layout(eng.resize(w, h, cell));
   }
   await document.fonts.load('16px "JetBrains Mono"').catch(() => {});
   resize();
   window.addEventListener('resize', resize);
-  lightQuery.addEventListener('change', e => { eng.setTheme(e.matches); renderer.theme(e.matches); canvas.dataset.light = ''; resize(); });
 
   // maps: small ones on small screens (they'd never need more than ~1 texel per cell there)
   const size = Math.min(window.innerWidth, window.innerHeight) < 700 ? 512 : 1024;

@@ -117,8 +117,7 @@ function page(id) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(site.name)}: ${esc(site.tagline)}">
-<meta name="theme-color" content="#0f0c0b" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#fff5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0c0b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23007a68'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/src/style.css">
 </head>
