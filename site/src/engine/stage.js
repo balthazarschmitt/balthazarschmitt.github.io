@@ -7,9 +7,10 @@ const BASE = import.meta.env.BASE_URL;
 const ORDER = ['earth_daymap', 'moon', 'mars', 'jupiter', 'saturn', 'earth_clouds', 'earth_night', 'venus', 'mercury', 'uranus',
   'neptune', 'io', 'europa', 'ganymede', 'callisto', 'pluto', 'charon', 'ceres', 'rhea', 'iapetus', 'titan', 'phobos', 'triton'];
 
+const bitmap = async url => createImageBitmap(await (await fetch(url)).blob());
+// pixels for the engine's own (CPU) copy of a map
 async function decode(url) {
-  const blob = await (await fetch(url)).blob();
-  const bmp = await createImageBitmap(blob);
+  const bmp = await bitmap(url);
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(bmp.width, bmp.height) : Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
   const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
   const img = x.getImageData(0, 0, bmp.width, bmp.height);
@@ -21,6 +22,7 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
   const renderer = createRenderer(canvas);
   if (!renderer) return null;
   const eng = createSolar();
+  eng.gpu = true;
   const stars = await fetch(`${BASE}data/stars.bin`).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
   eng.init(stars);
   fetch(`${BASE}data/saturn_ring.bin`).then(r => r.arrayBuffer()).then(b => eng.setRing(b)).catch(() => {});
@@ -38,23 +40,36 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
   resize();
   window.addEventListener('resize', resize);
 
-  // maps: small ones on small screens (they'd never need more than ~1 texel per cell there)
+  // maps: small ones on small screens (they'd never need more than ~1 texel per cell there). The browser decodes
+  // them off the main thread and they go straight to the GPU. Only the flat Earth joke draws on the CPU, so
+  // Earth's two maps get a CPU copy too, once everything else is in and the page is idle.
   const size = Math.min(window.innerWidth, window.innerHeight) < 700 ? 512 : 1024;
+  const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2000 }) : setTimeout(r, 200)));
   (async () => {
     for (const name of ORDER) {
       if (!eng.mapNames.includes(name)) continue;
-      try { eng.addMap(name, await decode(`${BASE}tex/${name}-${size}.webp`)); } catch { /* that body keeps its plain look */ }
-      await new Promise(r => setTimeout(r, 0));
+      try {
+        const bmp = await bitmap(`${BASE}tex/${name}-${size}.webp`), layer = eng.mapLayer(name);
+        if (renderer.addMap(layer, bmp)) eng.gpuMap(layer);
+        bmp.close();
+      } catch { /* that body keeps its plain look */ }
+    }
+    for (const name of ['earth_daymap', 'earth_night']) {
+      await idle();
+      try { eng.addMap(name, await decode(`${BASE}tex/${name}-${size}.webp`)); } catch { /* flat Earth stays plain */ }
     }
   })();
 
-  // ---- loop: 30 fps, stops while the tab is hidden (requestAnimationFrame does) ----
-  let last = performance.now(), acc = 0;
+  // ---- loop: 60 fps, or 30 when a frame costs too much; stops while the tab is hidden (requestAnimationFrame does) ----
+  let last = performance.now(), acc = 0, cost = 0, every = 1 / 61;
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now; acc += dt;
-    if (acc >= 1 / 31) {
+    if (acc >= every) {
+      const t0 = performance.now();
       eng.step(Math.min(acc, 0.1)); acc = 0;
       renderer.draw(eng.grid());
+      cost += (performance.now() - t0 - cost) * 0.05;
+      every = cost > 11 ? 1 / 31 : cost < 7 ? 1 / 61 : every;
     }
     requestAnimationFrame(loop);
   }

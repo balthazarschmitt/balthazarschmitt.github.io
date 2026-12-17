@@ -430,6 +430,10 @@ export function createSolar() {
   // ---- drawing ----
   const rampc = v => (v <= 0.02 ? 32 : RAMP.charCodeAt(1 + (clamp(v * 8.99, 0, 8) | 0)));
   const Pv = [0, 0, 0], E1 = [0, 0, 0], E2 = [0, 0, 0], Lv = [0, 0, 0];
+  // GPU shading: per sphere SLOT floats (see render-gl.js); the dots it covers get character 1 and the slot number
+  const SLOT = 24, MAXSLOT = 64, slots = new Float32Array(SLOT * MAXSLOT);
+  let gpu = false, nslot = 0;
+  const onGpu = new Uint8Array(NPL + NMOON + 2);   // which map layers the renderer has
   function sphere(v, R, polew, spin, p, col, hit) {
     const k = proj(v); if (k <= 0) return;
     const sx = psx, sy = psy, rp = R * S * k;
@@ -449,6 +453,20 @@ export function createSolar() {
     const c0 = clamp(cellx(sx - rp), 0, SCOLS - 1), c1 = clamp(cellx(sx + rp), 0, SCOLS - 1);
     const r0 = clamp(celly(sy - rp), 0, SROWS - 1), r1 = clamp(celly(sy + rp), 0, SROWS - 1);
     let any = false;
+    if (gpu && nslot < MAXSLOT) {   // the GPU shades it: hand over the sphere, mark its dots with the slot and depth
+      const sl = nslot++, o = SLOT * sl, tx = p >= 0 && onGpu[p] ? p : -1;
+      const off = p === JUPITER ? jupShift() : p === VENUS ? -vcl : 0;
+      slots.set([sx, sy, rp, (flat ? 1 : 0) | (onGpu[NPL + NMOON] ? 2 : 0) | (onGpu[NPL + NMOON + 1] ? 4 : 0),
+        Lv[0], Lv[1], Lv[2], tx, Pv[0], Pv[1], Pv[2], spin - off, E1[0], E1[1], E1[2], p,
+        E2[0], E2[1], E2[2], txwant, CR(col) / 255, CG(col) / 255, CB(col) / 255, t * 0.01], o);
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const dx = (SOX + (c + 0.5) * SCW - sx) / rp, dy = (sy - (SOY + (r + 0.5) * SCH)) / rp, d2 = dx * dx + dy * dy;
+        if (d2 > 1) continue;
+        put(c, r, 1, sl, SOLID + v[2] + Math.sqrt(1 - d2) * R); any = true;
+      }
+      if (!any) put(cellx(sx), celly(sy), 111, fin(col, 0.6), SOLID + v[2] + R);
+      return;
+    }
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       const dx = (SOX + (c + 0.5) * SCW - sx) / rp, dy = (sy - (SOY + (r + 0.5) * SCH)) / rp, d2 = dx * dx + dy * dy;
       if (d2 > 1) continue;
@@ -484,6 +502,17 @@ export function createSolar() {
     const r0 = clamp(celly(sy - Rc), 0, SROWS - 1), r1 = clamp(celly(sy + Rc), 0, SROWS - 1);
     const cr = " .`'-:~=*";
     const cfade = clamp(2 - Rs / Math.min(bw, bh), 0, 1);   // zoomed in on a planet, the Sun dwarfs the screen: no corona haze
+    if (gpu && nslot < MAXSLOT - 1) {   // the GPU shades it: disk and spots in one slot, the five spots in the next
+      const sl = nslot; nslot += 2;
+      slots.set([sx, sy, Rs, cfade, 0, 0, 0, -1, Ps[0], Ps[1], Ps[2], spin, E1s[0], E1s[1], E1s[2], -1, E2s[0], E2s[1], E2s[2], t, 0, 0, 0, 0], SLOT * sl);
+      slots.set(sv.flat(), SLOT * (sl + 1));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const dx = (SOX + (c + 0.5) * SCW - sx) / Rs, dy = (sy - (SOY + (r + 0.5) * SCH)) / Rs, d2 = dx * dx + dy * dy;
+        if (d2 < 1) put(c, r, 1, sl, SOLID + sunv[2] + Math.sqrt(1 - d2) * sunr);
+        else if (d2 < 2.3 * 2.3 && cfade > 0) put(c, r, 2, sl, sunv[2] - 2 * sunr);
+      }
+      return;
+    }
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       const dx = (SOX + (c + 0.5) * SCW - sx) / Rs, dy = (sy - (SOY + (r + 0.5) * SCH)) / Rs, dd = Math.sqrt(dx * dx + dy * dy);
       if (dd < 1) {
@@ -731,7 +760,7 @@ export function createSolar() {
   // ---- frame ----
   const tmpv = [0, 0, 0], tmpw = [0, 0, 0], tmpp = [0, 0, 0];
   function frame() {
-    gch.fill(32); gz.fill(-1e30); gcol.fill(0); tch.fill(32);
+    gch.fill(32); gz.fill(-1e30); gcol.fill(0); tch.fill(32); nslot = 0;
     S = 0.47 * bw / 6.4 * zoom; Dcam = Math.max(4 * (bw / 2) / S, dmin);
     cx = bw / 2 + ox * bw; cy = bh / 2 + oy * bh;
     view([0, 0, 0], sunv);
@@ -863,7 +892,11 @@ export function createSolar() {
       TROWS = SROWS >> 1; tch = new Uint8Array(SCOLS * TROWS); tcol = new Int32Array(SCOLS * TROWS);
       return { cols: SCOLS, rows: SROWS, cell: SCW, trows: TROWS, ox: SOX, oy: SOY };
     },
-    grid() { return { ch: gch, col: gcol, tch, tcol }; },
+    grid() { return { ch: gch, col: gcol, tch, tcol, slots, nslot }; },
+    /** texture-array layer for a map name: bodies by index, then Earth's clouds and night lights */
+    mapLayer(name) { const i = PLMAP.indexOf(name), j = MOONMAP.indexOf(name); return i >= 0 ? i : j >= 0 ? TMOON + j : name === 'earth_clouds' ? NPL + NMOON : NPL + NMOON + 1; },
+    set gpu(v) { gpu = v; },
+    gpuMap(layer) { onGpu[layer] = 1; },
     /** advance by dt seconds and rasterise */
     step(dt) {
       t += dt;
