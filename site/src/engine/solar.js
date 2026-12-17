@@ -7,7 +7,7 @@ import { D2R, TAU, clamp, rem, rnd, frand, gauss, CR, CG, CB, RGB, lerpc, ramp, 
 
 const NPL = 10, NMOON = 17, HM = NPL + 4, VOY = HM + NMOON, NHIT = VOY + 1;
 const MERCURY = 0, VENUS = 1, EARTH = 2, MARS = 3, JUPITER = 4, SATURN = 5, URANUS = 6, NEPTUNE = 7, PLUTO = 8;
-const ZMIN = 0.04, ZMAX = 300, SOLID = 50, TAGZ = Math.fround(1e29);   // depth of a name tag (gz is float32)
+const ZMIN = 0.04, ZMAX = 300, SOLID = 50;
 const SPEEDS = [-365, -30, -7, -1, -1 / 24, 0, 1 / 86400, 1 / 24, 1, 7, 30, 365];
 const SPEEDNAME = ['-1 year/s', '-1 month/s', '-1 week/s', '-1 day/s', '-1 hour/s', 'paused', 'real time', '1 hour/s', '1 day/s', '1 week/s', '1 month/s', '1 year/s'];
 
@@ -108,7 +108,9 @@ const VOY_RA = 258.3 * D2R, VOY_DEC = 12.0 * D2R, VOY_D0 = Date.UTC(2026, 10, 15
 export function createSolar() {
   // ---- state ----
   const LIGHT = false, mono = false;   // the site is always dark; the light and mono looks stay as in solar.c
-  let SCW = 7, SCH = 14, SCOLS = 0, SROWS = 0, SOX = 0, SOY = 0, bw = 0, bh = 0;
+  let SCW = 7, SCH = 7, SCOLS = 0, SROWS = 0, SOX = 0, SOY = 0, bw = 0, bh = 0;
+  // text (names, the status line) lives on its own grid of character cells, two dot rows tall, drawn over the dots
+  let TCH = 14, TROWS = 0, tch = new Uint8Array(0), tcol = new Int32Array(0);
   let gch, gcol, gz;
   let d = 0, t = 0;                       // sim days since J2000; real seconds running
   let az = 0.6, el = 0.52, S = 1, cx = 0, cy = 0, Dcam = 1, zoom = 1, dmin = 2.5;   // dmin: nearest camera distance (bigger = flatter view)
@@ -152,7 +154,11 @@ export function createSolar() {
     gz[i] = z; gch[i] = ch; gcol[i] = col;
   }
   const cellx = sx => Math.floor((sx - SOX) / SCW), celly = sy => Math.floor((sy - SOY) / SCH);
-  function text(c, r, s, col) { for (let k = 0; k < s.length; k++) put(c + k, r, s.charCodeAt(k), col, 1e30); }
+  function text(c, r, s, col) {
+    if (r < 0 || r >= TROWS) return;
+    for (let k = 0; k < s.length; k++) if (c + k >= 0 && c + k < SCOLS) { tch[r * SCOLS + c + k] = s.charCodeAt(k); tcol[r * SCOLS + c + k] = col; }
+  }
+  const solidAt = (r, c) => gz[2 * r * SCOLS + c] >= SOLID / 2 || gz[(2 * r + 1) * SCOLS + c] >= SOLID / 2;
 
   // ---- camera ----
   function rot(w, v) {
@@ -583,20 +589,19 @@ export function createSolar() {
   }
 
   function tagAt(sx, sy, up, nm, col, strict) {   // a name one row above (else below, if strict) without touching another tag
-    const len = nm.length, c0 = cellx(sx) - (len >> 1);
-    const rows = strict ? [celly(sy - up) - 1, celly(sy + up) + 1] : [celly(sy - up) - 1];
+    const len = nm.length, c0 = cellx(sx) - (len >> 1), trow = y => Math.floor((y - SOY) / TCH);
+    const rows = strict ? [trow(sy - up) - 1, trow(sy + up) + 1] : [trow(sy - up) - 1];
     for (const r of rows) {
-      let bad = r < 0 || r >= SROWS - 3;
+      let bad = r < 0 || r >= TROWS - 3;
       for (let c = c0 - 1; c <= c0 + len && !bad; c++) {
         if (c < 0 || c >= SCOLS) { if (strict && c >= c0 && c < c0 + len) bad = true; continue; }
-        const z = gz[r * SCOLS + c];
-        if (z === TAGZ || (strict && c >= c0 && c < c0 + len && z >= SOLID / 2)) bad = true;
+        if (tch[r * SCOLS + c] > 32 || (strict && c >= c0 && c < c0 + len && solidAt(r, c))) bad = true;
       }
       if (bad) continue;
       for (let k = 0; k < len; k++) {
         const c = c0 + k;
-        if (c < 0 || c >= SCOLS || gz[r * SCOLS + c] >= SOLID / 2) continue;
-        gz[r * SCOLS + c] = TAGZ; gch[r * SCOLS + c] = nm.charCodeAt(k); gcol[r * SCOLS + c] = col;
+        if (c < 0 || c >= SCOLS || solidAt(r, c)) continue;
+        tch[r * SCOLS + c] = nm.charCodeAt(k); tcol[r * SCOLS + c] = col;
       }
       return;
     }
@@ -669,7 +674,7 @@ export function createSolar() {
   function feGround(lat, lon, h) { const rho = (Math.PI / 2 - lat) / Math.PI * FE_R; return [rho * Math.cos(lon), rho * Math.sin(lon), h]; }
   function feDome(lat, lon) { const w = feGround(lat, lon, 0); w[2] = Math.sqrt(Math.max(FE_DOME * FE_DOME - w[0] * w[0] - w[1] * w[1], 0)); return w; }
   function fePut(w, ch, col, bias) { view(w, pv); if (proj(pv) <= 0) return; put(cellx(psx), celly(psy), ch, col, SOLID + pv[2] + bias); }
-  function feTag(w, nm, col) { view(w, pv); if (proj(pv) <= 0) return; tagAt(psx, psy + SCH, 0, nm, col, false); }
+  function feTag(w, nm, col) { view(w, pv); if (proj(pv) <= 0) return; tagAt(psx, psy + TCH, 0, nm, col, false); }
   function feDraw() {
     const E = [-A[EARTH][0], -A[EARTH][1], -A[EARTH][2]], [sl, sn] = feSub(E), gs = feGround(sl, sn, 0), sunw = feGround(sl, sn, 0.22 * FE_R);
     const eye = unrot([0, 0, Dcam], [0, 0, 0]); for (let i = 0; i < 3; i++) eye[i] += cam[i];
@@ -726,7 +731,7 @@ export function createSolar() {
   // ---- frame ----
   const tmpv = [0, 0, 0], tmpw = [0, 0, 0], tmpp = [0, 0, 0];
   function frame() {
-    gch.fill(32); gz.fill(-1e30); gcol.fill(0);
+    gch.fill(32); gz.fill(-1e30); gcol.fill(0); tch.fill(32);
     S = 0.47 * bw / 6.4 * zoom; Dcam = Math.max(4 * (bw / 2) / S, dmin);
     cx = bw / 2 + ox * bw; cy = bh / 2 + oy * bh;
     view([0, 0, 0], sunv);
@@ -786,7 +791,7 @@ export function createSolar() {
     const lk = anc >= 0 || t < ancMsg ? `   angle: ${anc === tgt ? 'stars' : anc < 0 ? 'Sun' : PNAME[anc]}` : '';
     const buf = `${fo}${ds}  ${SPEEDNAME[spd]}${lk}${orbit ? '   orbiting' : ''}`;
     stc0 = (SCOLS - buf.length) >> 1; stc1 = stc0 + buf.length;
-    text(stc0, SROWS - 2 - statusLift, buf, fin(0xd6cdc6, t < msgT ? 0.9 : LIGHT ? 0.4 : 0.2));
+    text(stc0, TROWS - 2 - statusLift, buf, fin(0xd6cdc6, t < msgT ? 0.9 : LIGHT ? 0.4 : 0.2));
   }
 
   const now = () => Date.now() / 86400000 + 2440587.5 - 2451545.0;
@@ -852,12 +857,13 @@ export function createSolar() {
     setRing(buf) { ringP = new Uint8Array(buf); },
     mapNames: [...PLMAP, ...MOONMAP.filter(Boolean), 'earth_clouds', 'earth_night'],
     resize(w, h, cell) {
-      bw = w; bh = h; SCW = Math.max(4, Math.round(cell)); SCH = 2 * SCW;
+      bw = w; bh = h; SCW = SCH = Math.max(4, Math.round(cell)); TCH = 2 * SCW;
       SCOLS = Math.floor(bw / SCW); SROWS = Math.floor(bh / SCH); SOX = (bw - SCOLS * SCW) >> 1; SOY = (bh - SROWS * SCH) >> 1;
       const n = SCOLS * SROWS; gch = new Uint8Array(n); gcol = new Int32Array(n); gz = new Float32Array(n);
-      return { cols: SCOLS, rows: SROWS, cw: SCW, ch: SCH, ox: SOX, oy: SOY };
+      TROWS = SROWS >> 1; tch = new Uint8Array(SCOLS * TROWS); tcol = new Int32Array(SCOLS * TROWS);
+      return { cols: SCOLS, rows: SROWS, cell: SCW, trows: TROWS, ox: SOX, oy: SOY };
     },
-    grid() { return { ch: gch, col: gcol, cols: SCOLS, rows: SROWS }; },
+    grid() { return { ch: gch, col: gcol, tch, tcol }; },
     /** advance by dt seconds and rasterise */
     step(dt) {
       t += dt;
@@ -933,7 +939,7 @@ export function createSolar() {
       for (let i = 0; i < NHIT; i++) {
         if (i >= NPL + com.length && i < HM) continue;
         if (hr[i] < 0) continue;
-        const dd = Math.hypot(mx - hx[i], my - hy[i]), rad = Math.max(hr[i] * 1.15, SCH * 1.2);
+        const dd = Math.hypot(mx - hx[i], my - hy[i]), rad = Math.max(hr[i] * 1.15, TCH * 1.2);
         if (i >= HM && i < VOY) {
           const pp = MD[i - HM].par;
           if (hr[pp] >= 0 && hz[i] < hz[pp] && Math.hypot(hx[i] - hx[pp], hy[i] - hy[pp]) < hr[pp]) continue;
@@ -945,8 +951,8 @@ export function createSolar() {
     },
     onStatus(mx, my) {
       if (!showStatus) return false;
-      const row = Math.floor((my - SOY) / SCH), col = Math.floor((mx - SOX) / SCW);
-      return Math.abs(row - (SROWS - 2 - statusLift)) <= 1 && col >= stc0 - 2 && col <= stc1 + 2;
+      const row = Math.floor((my - SOY) / TCH), col = Math.floor((mx - SOX) / SCW);
+      return Math.abs(row - (TROWS - 2 - statusLift)) <= 1 && col >= stc0 - 2 && col <= stc1 + 2;
     },
     focus(tg) { setTgt(tg); g1 = null; },
     today() { d = now(); spd = 8; msgT = t + 3; for (let i = 1; i < com.length; i++) com[i].Tp = d + 1e9; },
@@ -958,7 +964,7 @@ export function createSolar() {
     set idle(v) { idle = v; },
     set showStatus(v) { showStatus = v; },
     /** rows to raise the status line by, in CSS px (it sits above the touch buttons on phones) */
-    statusAbove(px) { statusLift = Math.ceil(px / SCH); },
+    statusAbove(px) { statusLift = Math.ceil(px / TCH); },
     set ringSpin(v) { ringSpin = v; },
     set transmit(v) { transmit = v; },
     /** Voyager's distance in AU and one-way light time in seconds */
