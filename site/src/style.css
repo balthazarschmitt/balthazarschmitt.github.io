@@ -47,6 +47,8 @@ body[data-route='home'] .menu .home, body[data-route='home'] .menu ul { visibili
   transition: transform 0.55s cubic-bezier(.2,.7,.2,1), opacity 0.4s, width 0.65s cubic-bezier(.2,.7,.2,1); scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
 .panel:focus { outline: none; }
 .panel.out { transform: translateX(104%); opacity: 0; }
+.panel.morphing > * { visibility: hidden; }
+canvas.morph { position: fixed; z-index: 2; pointer-events: none; }
 .panel.ghost { right: auto; bottom: auto; overflow: hidden; background: var(--bg); pointer-events: none; transition: none;
   mask-position: right top; -webkit-mask-position: right top; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; image-rendering: pixelated; }
 .ph { margin-bottom: 1.6rem; }
@@ -108,7 +110,7 @@ body[data-route='home'] .menu .home, body[data-route='home'] .menu ul { visibili
 /* contact */
 .tx { display: grid; gap: 0.9rem; margin-top: 1.6rem; }
 .tx label { display: grid; gap: 0.3rem; color: var(--dim); font-size: 0.9em; }
-.tx input, .tx textarea { font: inherit; color: var(--fg); background: var(--hover); border: 1px solid var(--line); border-radius: 3px;
+.tx input, .tx textarea { font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 3px;
   padding: 0.55em 0.7em; resize: vertical; }
 .tx input:focus, .tx textarea:focus { border-color: var(--dim); outline: none; }
 .tx button { justify-self: start; }

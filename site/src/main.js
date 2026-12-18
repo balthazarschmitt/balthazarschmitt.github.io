@@ -1,5 +1,6 @@
 import '@fontsource/jetbrains-mono/400.css';
 import { createStage } from './engine/stage.js';
+import { morphPanel, finishMorph, primeMorph, primeNext, MORPH_DUR } from './morph.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = () => innerWidth <= 760;
@@ -38,7 +39,7 @@ function panelWidth() {
 function fly(r, how = 'glide') {
   if (!eng) return;
   const v = VIEWS[r] ?? VIEWS.home, o = roam ? { ox: 0, oy: 0 } : offsets(r);
-  if (how === 'dissolve' && !reduced) stage.dissolve();
+  if (how === 'dissolve' && !reduced) stage.dissolve(MORPH_DUR);   // as fast as the panel's morph
   eng.fly({ ...v, ...o, zoom: phone() && v.phoneZoom ? v.phoneZoom : v.zoom, dur: how !== 'glide' || reduced ? 0 : undefined });
 }
 
@@ -61,10 +62,12 @@ async function go(r, push = true) {
   for (const a of document.querySelectorAll('.menu a[data-route]')) {
     if (a.dataset.route === r && r !== 'home') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  // page to page: the panel stays and eases to the new width while the old text dissolves into the new
+  finishMorph();
+  // page to page: the panel stays and eases to the new width while the old page's pixels fly into the new one's
   if (r !== 'home' && !panel.classList.contains('panel-home') && !reduced) {
-    dissolvePanel(panel, () => { panel.className = next.className; panel.innerHTML = next.innerHTML; panel.scrollTop = 0; });
-    fly(r, 'dissolve'); pageInit(); panel.focus({ preventScroll: true });
+    const swap = () => { panel.className = next.className; panel.innerHTML = next.innerHTML; panel.scrollTop = 0; pageInit(); };
+    if (!morphPanel(panel, swap)) dissolvePanel(panel, swap);   // no WebGL2: the square dissolve
+    fly(r, 'dissolve'); panel.focus({ preventScroll: true });
     return;
   }
   panel.classList.add('out');
@@ -76,7 +79,7 @@ async function go(r, push = true) {
   if (r === 'home') fly(r, 'dissolve');   // don't wait: the panel on home has no width
 }
 
-// Pixel dissolve: a frozen copy of the old panel sits on top of the new one, masked by a coarse grid. Each cell of the
+// Fallback pixel dissolve: a frozen copy of the old panel sits on top of the new one, masked by a coarse grid. Each cell of the
 // grid crossfades from old to new at its own moment, roughly top to bottom, so the old page breaks up into the new.
 const CELL = 6, DISSOLVE_MS = 650, FADE = 0.18;
 let ghost = null;
@@ -113,7 +116,19 @@ document.addEventListener('click', e => {
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); go(a.dataset.route);
 });
-document.addEventListener('pointerover', e => { const a = e.target.closest('a[data-route]'); if (a) fetchPage(pageURL(a.dataset.route)).catch(() => {}); });
+// hovering a link fetches its page and draws it ahead for the pixel morph; once the site is idle, every page is
+// drawn ahead anyway (phones have no hover)
+const drawnAhead = new Set();
+function drawAhead(r) {
+  const p = fetchPage(pageURL(r));
+  if (r === 'home' || reduced || drawnAhead.has(r)) { p.catch(() => {}); return; }
+  drawnAhead.add(r);
+  p.then(html => { const next = $('#panel', new DOMParser().parseFromString(html, 'text/html')); primeNext($('#panel'), next.className, next.innerHTML, pageURL(r)); })
+    .catch(() => drawnAhead.delete(r));
+}
+addEventListener('resize', () => drawnAhead.clear());
+document.addEventListener('pointerover', e => { const a = e.target.closest('a[data-route]'); if (a) drawAhead(a.dataset.route); });
+setTimeout(() => { for (const r of Object.keys(VIEWS)) drawAhead(r); }, 3000);
 addEventListener('popstate', () => {
   if (location.hash === '#roam') { setRoam(true, false); return; }
   if (roam) setRoam(false, false);
@@ -123,6 +138,7 @@ addEventListener('popstate', () => {
 
 // phones: scrolling the bottom sheet slides it up to the menu; back at the top it drops down again
 const panelEl = $('#panel');
+primeMorph(panelEl);
 panelEl.addEventListener('scroll', () => {
   if (phone() && panelEl.scrollTop > 8) panelEl.classList.add('full');
   else if (panelEl.scrollTop === 0) panelEl.classList.remove('full');
@@ -211,7 +227,7 @@ function braille(levels, rows) {   // levels 0..1 per dot column (2 per char)
   for (let r = 0; r < rows; r++) {
     let line = '';
     for (let c = 0; c < cols; c++) {
-      let b = 0; const hl = Math.round(levels[2 * c] * H), hr = Math.round(levels[2 * c + 1] * H);
+      let b = 0; const hl = Math.max(1, Math.round(levels[2 * c] * H)), hr = Math.max(1, Math.round(levels[2 * c + 1] * H));   // never below the baseline
       for (let k = 0; k < 4; k++) { const y = (rows - 1 - r) * 4 + k; if (y < hl) b |= DOTL[k]; if (y < hr) b |= DOTR[k]; }
       line += String.fromCharCode(0x2800 + b);
     }
@@ -222,17 +238,23 @@ function braille(levels, rows) {   // levels 0..1 per dot column (2 per char)
 function initMusic() {
   const pre = $('.spectrum'); if (!pre) return;
   const cw = 13 * 0.6, cols = Math.max(16, Math.floor(pre.clientWidth / cw)), N = cols * 2, lv = new Float32Array(N), bins = new Uint8Array(1024);
-  let t0 = performance.now();
-  pageTimer = setInterval(() => {
+  // Idle, the bars start flat (that's what the page switch morphs into), then once the switch is over they rise to
+  // random heights that drift to new ones every few hundred ms. A placeholder until the tracks are real.
+  const t0 = performance.now(), goal = new Float32Array(N);
+  let nextGoal = 0;
+  const draw = () => {
     const t = (performance.now() - t0) / 1000;
     if (analyser) {
       analyser.getByteFrequencyData(bins);
       for (let i = 0; i < N; i++) { const a = Math.floor(Math.pow(i / N, 1.8) * 600), b = Math.max(a + 1, Math.floor(Math.pow((i + 1) / N, 1.8) * 600)); let m = 0; for (let k = a; k < b; k++) m = Math.max(m, bins[k]); lv[i] = lv[i] * 0.5 + 0.5 * m / 255; }
-    } else for (let i = 0; i < N; i++) {
-      const x = i / N; lv[i] = 0.08 + 0.42 * (0.5 + 0.5 * Math.sin(x * 9 - t * 1.3)) * (0.55 + 0.45 * Math.sin(x * 23 + t * 0.7)) * (1 - x * 0.55);
+    } else {
+      if (t >= nextGoal) { for (let i = 0; i < N; i++) goal[i] = Math.random() * 0.75 * (1 - 0.5 * i / N); nextGoal = t + 0.35; }
+      const rise = reduced ? 1 : Math.min(1, Math.max(0, (t - MORPH_DUR) / 0.6));
+      for (let i = 0; i < N; i++) lv[i] += (goal[i] * rise - lv[i]) * (reduced ? 1 : 0.25);
     }
     pre.textContent = braille(lv, 4);
-  }, reduced ? 1000 : 60);
+  };
+  draw(); pageTimer = setInterval(draw, reduced ? 1000 : 60);   // draw now: a page switch captures the page right after this
   for (const b of document.querySelectorAll('.track[data-src]:not([data-bound])')) b.dataset.bound = 1, b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') === 'true';
     for (const x of document.querySelectorAll('.track')) x.setAttribute('aria-pressed', 'false');

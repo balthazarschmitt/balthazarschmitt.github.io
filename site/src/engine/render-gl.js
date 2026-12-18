@@ -320,7 +320,7 @@ export function createRenderer(canvas) {
       return true;
     },
     /** freeze what's on screen and rearrange it into whatever is drawn next, over dur seconds */
-    dissolve(dur = 1.8) {
+    dissolve(dur = 0.9) {
       if (!dpix) return;
       const old = [], mask = new Uint8Array(cols * rows);
       for (let i = 0; i < cols * rows; i++) if (dpix[4 * i + 3] === 1) { old.push(i); mask[i] = 255; }

@@ -88,12 +88,12 @@ ${Object.entries(exp).map(([name, list]) => `<h2>${esc(name)}</h2>${name.toLower
   <img src="${B}${p.small}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></a></li>`).join('\n')}</ul>`,
 
   music: () => `${head('music')}<p class="dim">${esc(music.note)}</p>
-<pre class="spectrum" aria-hidden="true"></pre>
+<pre class="spectrum" aria-hidden="true" data-live></pre>
 <ol class="tracks">${music.tracks.map((t, i) => `<li><button class="track" data-i="${i}"${t.src ? ` data-src="${esc(t.src)}"` : ' disabled'}>
   <span class="tn">${String(i + 1).padStart(2, '0')}</span><span class="tt">${esc(t.title)}</span><span class="tl">${t.src ? esc(t.length) : 'Soon'}</span></button></li>`).join('\n')}</ol>`,
 
   contact: () => `${head('contact')}
-<p>Voyager 1 is <span data-voy="au">about 173</span> AU from the Sun, the farthest thing people have built.
+<p data-live>Voyager 1 is <span data-voy="au">about 173</span> AU from the Sun, the farthest thing people have built.
 A message sent now would take <span data-voy="light">about a day</span> to reach it.</p>
 <form class="tx" onsubmit="return false" aria-describedby="tx-off">
   <label>Name<input name="name" autocomplete="name"></label>
