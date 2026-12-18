@@ -26,10 +26,12 @@ function offsets(r) {
   const pw = $('#panel').getBoundingClientRect().width;
   return { ox: -(pw / 2) / innerWidth, oy: 0 };
 }
-function fly(r, instant = false) {
+// how: 'glide' flies the camera there, 'dissolve' jumps and dissolves the old picture into the new, 'instant' just jumps
+function fly(r, how = 'glide') {
   if (!eng) return;
   const v = VIEWS[r] ?? VIEWS.home, o = roam ? { ox: 0, oy: 0 } : offsets(r);
-  eng.fly({ ...v, ...o, zoom: phone() && v.phoneZoom ? v.phoneZoom : v.zoom, dur: instant || reduced ? 0 : undefined });
+  if (how === 'dissolve' && !reduced) stage.dissolve();
+  eng.fly({ ...v, ...o, zoom: phone() && v.phoneZoom ? v.phoneZoom : v.zoom, dur: how !== 'glide' || reduced ? 0 : undefined });
 }
 
 // ---- routing: real pages, upgraded to a camera flight + panel swap ----
@@ -54,10 +56,10 @@ async function go(r, push = true) {
   panel.classList.add('out');
   setTimeout(() => {
     panel.className = next.className + ' out'; panel.innerHTML = next.innerHTML; panel.scrollTop = 0;
-    requestAnimationFrame(() => { panel.classList.remove('out'); fly(r); pageInit(); });
+    requestAnimationFrame(() => { panel.classList.remove('out'); if (r !== 'home') fly(r, 'dissolve'); pageInit(); });
     if (r !== 'home') panel.focus({ preventScroll: true });
   }, reduced ? 0 : 260);
-  if (r === 'home') fly(r);   // don't wait: the panel on home has no width
+  if (r === 'home') fly(r, 'dissolve');   // don't wait: the panel on home has no width
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-route]');
@@ -228,7 +230,7 @@ createStage($('#sky'), { reducedMotion: reduced, onPick, onLongPick }).then(s =>
   if (!s) { document.body.classList.add('nogl'); return; }
   stage = s; eng = s.eng;
   if (import.meta.env.DEV) window.__stage = s;   // for scripts/dev
-  fly(route, true);
+  fly(route, 'instant');
   if (roam) { eng.showStatus = true; eng.fly({ target: eng.target, ox: 0, oy: 0, dur: 0 }); liftStatus(); }
   pageInit();
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!roam) { const o = offsets(route); eng.setOffset(o.ox, o.oy); } }, 120); });

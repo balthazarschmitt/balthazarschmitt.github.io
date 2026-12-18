@@ -136,5 +136,7 @@ export async function createStage(canvas, { reducedMotion = false, onPick, onLon
 
   return {
     eng, dpr: () => dpr,
+    /** the next frames dissolve out of the one on screen now */
+    dissolve: dur => renderer.dissolve(dur),
   };
 }
