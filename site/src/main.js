@@ -23,8 +23,16 @@ const rootURL = new URL($('.menu .home').getAttribute('href'), location.href);  
 function offsets(r) {
   if (r === 'home') return { ox: 0, oy: 0 };
   if (phone()) return { ox: 0, oy: -0.27 };
-  const pw = $('#panel').getBoundingClientRect().width;
-  return { ox: -(pw / 2) / innerWidth, oy: 0 };
+  return { ox: -(panelWidth() / 2) / innerWidth, oy: 0 };
+}
+// the width the panel is heading for: while it eases from one page's width to the next, its own box is in between
+function panelWidth() {
+  const probe = document.createElement('div');
+  probe.className = $('#panel').className.replace(/\b(out|full)\b/g, '');
+  probe.style.cssText = 'visibility:hidden;transition:none';
+  document.body.append(probe);
+  const w = probe.getBoundingClientRect().width; probe.remove();
+  return w;
 }
 // how: 'glide' flies the camera there, 'dissolve' jumps and dissolves the old picture into the new, 'instant' just jumps
 function fly(r, how = 'glide') {
@@ -53,6 +61,12 @@ async function go(r, push = true) {
   for (const a of document.querySelectorAll('.menu a[data-route]')) {
     if (a.dataset.route === r && r !== 'home') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
+  // page to page: the panel stays and eases to the new width while the old text dissolves into the new
+  if (r !== 'home' && !panel.classList.contains('panel-home') && !reduced) {
+    dissolvePanel(panel, () => { panel.className = next.className; panel.innerHTML = next.innerHTML; panel.scrollTop = 0; });
+    fly(r, 'dissolve'); pageInit(); panel.focus({ preventScroll: true });
+    return;
+  }
   panel.classList.add('out');
   setTimeout(() => {
     panel.className = next.className + ' out'; panel.innerHTML = next.innerHTML; panel.scrollTop = 0;
@@ -61,6 +75,39 @@ async function go(r, push = true) {
   }, reduced ? 0 : 260);
   if (r === 'home') fly(r, 'dissolve');   // don't wait: the panel on home has no width
 }
+
+// Pixel dissolve: a frozen copy of the old panel sits on top of the new one, masked by a coarse grid. Each cell of the
+// grid crossfades from old to new at its own moment, roughly top to bottom, so the old page breaks up into the new.
+const CELL = 6, DISSOLVE_MS = 650, FADE = 0.18;
+let ghost = null;
+function dissolvePanel(panel, swap) {
+  ghost?.remove();
+  const g = ghost = panel.cloneNode(true), scroll = panel.scrollTop;
+  g.removeAttribute('id'); g.removeAttribute('tabindex'); g.classList.add('ghost');
+  g.setAttribute('aria-hidden', 'true'); g.inert = true;
+  swap();
+  panel.after(g); g.scrollTop = scroll;
+  const r0 = panel.getBoundingClientRect(), cols = Math.ceil(Math.max(r0.width, panelWidth()) / CELL), rows = Math.ceil(r0.height / CELL);
+  const at = new Float32Array(cols * rows);   // when each cell turns over, 0..1
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) at[y * cols + x] = 0.7 * Math.random() + 0.3 * y / rows;
+  const c = document.createElement('canvas'); c.width = cols; c.height = rows;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(cols, rows);
+  const t0 = performance.now();
+  const step = now => {
+    if (ghost !== g) return;
+    const t = Math.min(1, (now - t0) / DISSOLVE_MS) * (1 + FADE);
+    const r = panel.getBoundingClientRect();   // follow the panel as it changes width
+    Object.assign(g.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    // the mask is as wide as the wider of the two pages and anchored right, so cells stay put while the panel's left edge moves
+    for (let i = 0; i < at.length; i++) img.data[i * 4 + 3] = 255 * Math.min(1, Math.max(0, (at[i] + FADE - t) / FADE));
+    ctx.putImageData(img, 0, 0);
+    const m = `url(${c.toDataURL()})`, size = `${cols * CELL}px ${rows * CELL}px`;
+    Object.assign(g.style, { maskImage: m, webkitMaskImage: m, maskSize: size, webkitMaskSize: size });
+    if (t < 1 + FADE) requestAnimationFrame(step); else { g.remove(); ghost = null; }
+  };
+  step(t0);   // place and mask it before the next paint
+}
+
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-route]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;

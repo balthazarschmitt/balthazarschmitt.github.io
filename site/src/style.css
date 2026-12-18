@@ -44,9 +44,11 @@ body[data-route='home'] .menu .home, body[data-route='home'] .menu ul { visibili
 /* ---- panel ---- */
 .panel { position: fixed; z-index: 2; top: 0; right: 0; bottom: 0; width: var(--pw); overflow-y: auto; overscroll-behavior: contain;
   padding: calc(var(--nav-h) + 2rem) 2rem 4rem; background: var(--panel); border-left: 1px solid var(--line);
-  transition: transform 0.55s cubic-bezier(.2,.7,.2,1), opacity 0.4s; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+  transition: transform 0.55s cubic-bezier(.2,.7,.2,1), opacity 0.4s, width 0.65s cubic-bezier(.2,.7,.2,1); scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
 .panel:focus { outline: none; }
 .panel.out { transform: translateX(104%); opacity: 0; }
+.panel.ghost { right: auto; bottom: auto; overflow: hidden; background: var(--bg); pointer-events: none; transition: none;
+  mask-position: right top; -webkit-mask-position: right top; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; image-rendering: pixelated; }
 .ph { margin-bottom: 1.6rem; }
 .ph h1 { font-size: 1.6rem; letter-spacing: 0.01em; }
 .where { color: var(--acc); font-size: 0.85em; margin: 0 0 0.2rem; }
@@ -146,6 +148,7 @@ body.roam .menu ul, body.roam .menu .home { opacity: 0.35; }
   /* pages are a bottom sheet; scrolling it slides it up to the menu (main.js toggles .full) */
   .panel, .panel-photography { --pw: 100vw; top: 44dvh; left: 0; width: 100vw; border-left: 0; border-top: 1px solid var(--line);
     padding: 1.4rem 1.2rem calc(3rem + env(safe-area-inset-bottom)); transition: transform 0.55s cubic-bezier(.2,.7,.2,1), opacity 0.4s, top 0.35s ease; }
+  .panel.ghost { transition: none; }
   .panel.full { top: var(--menu-h, 5rem); }
   .tx input, .tx textarea { font-size: 16px; }   /* smaller text makes iOS zoom the page on focus */
   .panel.out, body.roam .panel { transform: translateY(104%); }
